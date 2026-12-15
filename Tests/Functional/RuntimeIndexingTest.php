@@ -85,6 +85,9 @@ class RuntimeIndexingTest extends FunctionalTestCase
     {
         $this->persistenceManager->persistAll();
         $this->executeDeferredJobs();
+        // Neos.ContentRepository.Search drains its queue inside withBulkProcessing(), so an
+        // ordinary edit stays buffered until the request ends; write it as that would.
+        $this->indexer->flush();
     }
 
     protected function executeDeferredJobs(): void
