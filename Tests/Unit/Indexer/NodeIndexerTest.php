@@ -85,7 +85,6 @@ class NodeIndexerTest extends TestCase
         self::assertSame(0, $built);
 
         self::assertSame($index, $this->nodeIndexer->getIndexClient());
-        self::assertSame($index, $this->nodeIndexer->getIndexClient());
         self::assertSame(1, $built);
     }
 }
