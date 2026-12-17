@@ -48,8 +48,10 @@ and above - are not part of the history below.
   annotation. The proxy turns into the client on its first method call, which `flush()`
   makes only when it has something to write, so after a run of zero nodes
   `getIndexClient()` returned the proxy and violated its `IndexInterface` return type.
-  The client is now injected through `injectIndexClient()`, which Flow calls eagerly.
-  Flush Flow caches after updating so the proxies are rebuilt.
+  `getIndexClient()` now resolves the proxy itself. The injection stays lazy, so a server
+  without a configured index can still run Flow commands that persist, such as
+  `resource:publish` during a deployment. Flush Flow caches after updating so the
+  proxies are rebuilt.
 - **`scheduledvisibility:reconcile` takes its targeted path from the first operation on.**
   The reconciliation service's indexer was injected lazily, and the `DependencyProxy`
   fails the service's `instanceof NodeIndexer` checks until its first method call. A run
