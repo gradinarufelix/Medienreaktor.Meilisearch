@@ -17,6 +17,7 @@ use Neos\ContentRepository\Exception\NodeException;
 use Neos\ContentRepository\Search\Indexer\AbstractNodeIndexer;
 use Neos\ContentRepository\Search\Indexer\BulkNodeIndexerInterface;
 use Neos\Flow\Annotations as Flow;
+use Neos\Flow\ObjectManagement\DependencyInjection\DependencyProxy;
 
 /**
  * Indexer for Content Repository Nodes.
@@ -35,6 +36,7 @@ class NodeIndexer extends AbstractNodeIndexer implements BulkNodeIndexerInterfac
     private const DEFAULT_BATCH_SIZE = 1000;
 
     /**
+     * @Flow\Inject
      * @var IndexInterface
      */
     protected $indexClient;
@@ -128,20 +130,15 @@ class NodeIndexer extends AbstractNodeIndexer implements BulkNodeIndexerInterfac
     }
 
     /**
-     * Objects.yaml builds this client through IndexFactory, and Flow injects such a
-     * property lazily whatever its Inject annotation says. Only an inject method makes
-     * the injection eager, so getIndexClient() cannot return the DependencyProxy.
-     */
-    public function injectIndexClient(IndexInterface $indexClient): void
-    {
-        $this->indexClient = $indexClient;
-    }
-
-    /**
      * @return IndexInterface
      */
     public function getIndexClient(): IndexInterface
     {
+        // Flow replaces the proxy only on its first method call, and it is no IndexInterface.
+        if ($this->indexClient instanceof DependencyProxy) {
+            $this->indexClient = $this->indexClient->_activateDependency();
+        }
+
         return $this->indexClient;
     }
 

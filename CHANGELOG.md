@@ -22,8 +22,7 @@ The Neos 9 line's tags, `3.0.0` and above, are not part of the history below.
   annotation. The proxy turns into the client on its first method call, which `flush()`
   makes only when it has something to write, so after a run of zero nodes
   `getIndexClient()` returned the proxy and violated its `IndexInterface` return type.
-  The client is now injected through `injectIndexClient()`, which Flow calls eagerly.
-  Flush Flow caches after updating so the proxies are rebuilt.
+  `getIndexClient()` now resolves the proxy itself, and the injection stays lazy.
 
 ## [2.14.0] - 2026-11-24
 
